@@ -23,8 +23,8 @@ subgraph DocAsRef
    subgraph env_grp/env.py
       env.evalbase.realsumm(env.realsumm)
       env.evalbase.datasets(evalbase.datasets)
-      metrics
-      env.corr_metrics(corr_metrics)
+      env.metrics
+      env.corr_metrics(env.corr_metrics)
    end
    subgraph eval.py
       DocAsRef.evalbase.realsumm.main("env.realsumm.main()")
@@ -38,7 +38,7 @@ evalbase.datasets-->|import|env_root.evalbase.datasets;
 env_root.evalbase.realsumm-->|import|env.evalbase.realsumm;
 env_root.evalbase.datasets-->|import|env.evalbase.datasets;
 env_root.corr_metrics-->|import|env.corr_metrics;
-metrics-.global_argument.->DocAsRef.evalbase.realsumm.main;
+env.metrics-.global_argument.->DocAsRef.evalbase.realsumm.main;
 env.evalbase.realsumm==module_member==>DocAsRef.evalbase.realsumm.main;
 env.corr_metrics-.global_argument.->DocAsRef.evalbase.realsumm.main;
 env.evalbase.datasets-.global_argument.->DocAsRef.evalbase.realsumm.main;
