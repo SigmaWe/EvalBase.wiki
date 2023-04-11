@@ -1,28 +1,45 @@
+The relationship between EvalBase and DocAsRef is very complicated. 
+
 ```mermaid
-graph LR; 
+graph TD; 
 
 subgraph Evalbase
-   A(realsumm.py: loader and experiment script)
-   B(evalbase.py: realsumm + dataset config)
-end 
+   subgraph realsumm.py
+      realsumm_loader("load_realsumm()")
+      realsumm_exp("main()")
+   end
+   subgraph evalbase.py
+      evalbase.realsumm
+      evalbase.datasets
+   end
+end
 
 subgraph DocAsRef
-   C(eval.py: run evalbase.realsumm.main using evalbase.datasets.realsumm)
-   D(env.py)
-   I(metrics)
-   E(env_root.py)
-   F(evalbase.datasets)
-   G(evalbase.realsumm)
-   H(corr_metrics)
+   subgraph env_root.py
+      env_root.evalbase.realsumm(evalbase.realsumm)
+      env_root.evalbase.datasets(evalbase.datasets)
+      env_root.corr_metrics(corr_metrics)
+   end 
+   subgraph env_grp/env.py
+      env.evalbase.realsumm(env.realsumm)
+      env.evalbase.datasets(evalbase.datasets)
+      metrics
+      env.corr_metrics(corr_metrics)
+   end
+   subgraph eval.py
+      DocAsRef.evalbase.realsumm.main("env.realsumm.main()")
+   end
 end 
 
-A-->D; 
-C-->|import|D;
-D-->|import|E;
-E-->F;
-E-->G;
-E-->H;
-D-->I;
-B-->F;
-B-->G;
+realsumm_loader-->|import|evalbase.realsumm; 
+realsumm_exp-->|import|evalbase.realsumm; 
+evalbase.realsumm-->|import|env_root.evalbase.realsumm;
+evalbase.datasets-->|import|env_root.evalbase.datasets;
+env_root.evalbase.realsumm-->|import|env.evalbase.realsumm;
+env_root.evalbase.datasets-->|import|env.evalbase.datasets;
+env_root.corr_metrics-->|import|env.corr_metrics;
+metrics-.global_argument.->DocAsRef.evalbase.realsumm.main;
+env.evalbase.realsumm==module_member==>DocAsRef.evalbase.realsumm.main;
+env.corr_metrics-.global_argument.->DocAsRef.evalbase.realsumm.main;
+env.evalbase.datasets-.global_argument.->DocAsRef.evalbase.realsumm.main;
 ``` 
